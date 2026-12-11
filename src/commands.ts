@@ -7,12 +7,12 @@ export function getCommands(): State["commands"] {
     exit: {
       name: "exit",
       description: "Exit the Pokedex",
-      callback: exitCommand,
+      callback: async (state: State) => exitCommand(state),
     },
     help: {
       name: "help",
       description: "Displays a help message",
-      callback: (state: State) => helpCommand(state.commands, state),
+      callback: async (state: State) => helpCommand(state.commands, state),
     },
   };
 }

@@ -1,20 +1,25 @@
 import { createInterface, type Interface } from "readline";
 import { getCommands } from "./commands.js";
 import { cleanInput } from "./repl.js";
+import { PokeAPI } from "./poke_api.js";
 
 
-export type CLICommand = {
+export type CLICommand= {
   name: string;
   description: string;
-  callback: (state: State) => void;
+  callback: (state: State) => Promise<void>;
+
 };
 
 export type State = {
   commands: Record<string, CLICommand>;
   rl: Interface;
+  pokeAPI: PokeAPI;
+  nextPageURL?: string;
+  prevPageURL?: string;
 };
 
-export function initState(): State {
+export async function initState(): Promise<State> {
     const rl = createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -22,14 +27,20 @@ export function initState(): State {
   });
 
   rl.prompt();
+  const pokeAPI = new PokeAPI();
+  const state: State = {
+    commands: getCommands(),
+    rl: rl,
+    pokeAPI: pokeAPI,
+  };
 
-  rl.on('line', (line: string) => {
+  rl.on('line', async (line: string) => {
     const tokens = cleanInput(line);
     if (tokens.length > 0) {
       const commands = getCommands();
       const cmd = commands[tokens[0]];
       try { 
-        cmd.callback({ commands, rl });
+        await cmd.callback(state);
       } catch (error) {
         console.error("Error occurred while executing command:", error);
       }
@@ -37,8 +48,5 @@ export function initState(): State {
     
     rl.prompt();
     }); 
-    return {
-      commands: getCommands(),
-      rl: rl,
-    };
+    return state;
 }
