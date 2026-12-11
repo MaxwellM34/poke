@@ -1,11 +1,10 @@
 // repl.js actually refers to repl.ts
-import * as replModule from "./repl.js";
+import { startREPL } from "./repl.js";
+import { getCommands } from "./commands.js";
 
 function main() {
-  const { startREPL } = replModule as unknown as {
-    startREPL: () => void;
-  };
-
+  const commands = getCommands();
+  const cmd = commands["help"];
   startREPL();
 }
 
