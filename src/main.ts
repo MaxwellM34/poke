@@ -1,11 +1,10 @@
 // repl.js actually refers to repl.ts
-import { startREPL } from "./repl.js";
-import { getCommands } from "./commands.js";
+import { getCommands } from "./commands.js"; 
+import { CLICommand, initState, State} from "./state.js"; 
 
 function main() {
-  const commands = getCommands();
-  const cmd = commands["help"];
-  startREPL();
+  initState();
+  
 }
 
 main();

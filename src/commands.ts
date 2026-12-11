@@ -1,12 +1,8 @@
 import { exitCommand } from "./command_exit.js";
+import { helpCommand } from "./command_help.js";
+import { CLICommand, State } from "./state.js";
 
-export type CLICommand = {
-  name: string;
-  description: string;
-  callback: (commands: Record<string, CLICommand>) => void;
-};
-
-export function getCommands(): Record<string, CLICommand> {
+export function getCommands(): State["commands"] {
   return {
     exit: {
       name: "exit",
@@ -16,13 +12,7 @@ export function getCommands(): Record<string, CLICommand> {
     help: {
       name: "help",
       description: "Displays a help message",
-      callback: (commands: Record<string, CLICommand>) => {
-        console.log(`Welcome to the Pokedex!
-Usage:
-
-help: Displays a help message
-exit: Exit the Pokedex`);
-      },
-    },  
+      callback: (state: State) => helpCommand(state.commands, state),
+    },
   };
 }
