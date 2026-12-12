@@ -39,6 +39,10 @@ export async function initState(): Promise<State> {
     if (tokens.length > 0) {
       const commands = getCommands();
       const cmd = commands[tokens[0]];
+      if (!cmd) {
+        console.log(`Unknown command: ${tokens[0]}`);
+        return;
+      }
       try { 
         await cmd.callback(state);
       } catch (error) {
